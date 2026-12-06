@@ -1,3 +1,32 @@
+//  BLOCK-CUT TREE   (articulation points + biconnected components)   nodes 1..n
+// ----------------------------------------------------------------------------
+//  An articulation point (cut vertex) is a node whose removal disconnects the
+//  graph. A block (biconnected component) is a maximal piece with no cut vertex
+//  inside: every two nodes of a block lie on a common simple cycle (or the block
+//  is a single edge). Blocks share only cut vertices.
+//  Block-cut tree: one tree node per block + one tree node per cut vertex,
+//  an edge (block, cut vertex) when the cut vertex belongs to the block.
+//
+//  BlockCut g(n);        nodes 1..n
+//  g.addEdge(u, v)       undirected
+//  g.build()             call once after all edges
+//  g.isCut[v]            is v an articulation point
+//  g.blocks[b]           the nodes of block b (a cut vertex is in several blocks)
+//  g.id[v]               tree node of v: its own node if v is a cut vertex,
+//                        else the (only) block that contains v
+//  g.tree                adjacency of the tree. Nodes 0..B-1 are blocks
+//                        (B = sz(g.blocks)), nodes B.. are cut vertices.
+//
+//  WHEN TO USE
+//      - "Which cities are critical?"  -> isCut.
+//      - "Can you go from a to b WITHOUT passing through c?"
+//          NO  iff  a == c, b == c, or (c is a cut vertex and id[c] is on the
+//          tree path between id[a] and id[b]).
+//      - "Nodes that lie on EVERY a-b path" -> cut vertices on the tree path.
+//      - Questions about simple paths / cycles through vertices: blocks.
+//      - Edges of one block: an edge (u, v) is in the block that has both u, v.
+//      - Only need 2-EDGE-connectivity (remove edges, not nodes)? Bridge tree.
+//
 struct BlockCut {
     int n;
     vector<vector<int> > adj, blocks, tree;

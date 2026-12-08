@@ -3,7 +3,8 @@ struct BIT {
     int n;
     vector<T> bit;
 
-    BIT(int n_) : n(n_ + 5), bit(n) {};
+    BIT(int n_) : n(n_ + 5), bit(n) {
+    };
 
     void add(int i, T x) {
         for (++i; i < n; i += (i & -i))
@@ -21,4 +22,14 @@ struct BIT {
         return query(r) - query(l - 1);
     }
 
+    int lower_bound(T k) {
+        int pos = 0;
+        for (int pw = 1 << __lg(n); pw; pw >>= 1) {
+            if (pos + pw < n && bit[pos + pw] < k) {
+                pos += pw;
+                k -= bit[pos];
+            }
+        }
+        return pos;
+    }
 };

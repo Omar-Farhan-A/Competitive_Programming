@@ -1,3 +1,14 @@
+// ==============================================================
+// Aho-Corasick (Dynamic)
+// What    : Add / delete patterns online, count occurrences of all current patterns in a text.
+// Usage   :
+//     DynamicAho d;
+//     d.insert(s);            // add pattern
+//     d.erase(s);             // delete pattern (must be present now)
+//     ll c = d.count(text);   // total occurrences of the current patterns in text
+// Time    : O(L log L * 26) for all inserts/erases (L = total length), count O(|text| log L)
+// ==============================================================
+
 class AhoCorasick_static {
     struct Node {
         int next[26], link, cnt;
@@ -11,8 +22,6 @@ class AhoCorasick_static {
 
     vector<Node> trie;
 public:
-
-
     void add(string &s) {
         int v = 0;
         for (auto &ch: s) {
@@ -36,12 +45,8 @@ public:
                 int v = trie[u].next[c];
                 if (~v) {
                     int cur = trie[u].link;
-                    while (~cur && trie[cur].next[c] == -1) {
-                        cur = trie[cur].link;
-                    }
-                    // link the current node with its suffix link
+                    while (~cur && trie[cur].next[c] == -1) cur = trie[cur].link;
                     trie[v].link = (~cur ? trie[cur].next[c] : 0);
-                    // add suffix cnt to current node
                     trie[v].cnt += trie[trie[v].link].cnt;
                     q.push(v);
                 }
@@ -49,28 +54,21 @@ public:
         }
     }
 
-    AhoCorasick_static() {
-        trie = vector<Node>(1);
-    }
+    AhoCorasick_static() { trie = vector<Node>(1); }
 
-    void clear() {
-        trie = vector<Node>(1);
-    }
+    void clear() { trie = vector<Node>(1); }
 
-    // count the number of strings form trie in s
-    int count(string &s) {
-        int ret = 0, v = 0;
+    ll count(string &s) {                                  
+        ll ret = 0;
+        int v = 0;
         for (auto &i: s) {
             int c = i - 'a';
-            while (~v && trie[v].next[c] == -1) {
-                v = trie[v].link;
-            }
+            while (~v && trie[v].next[c] == -1) v = trie[v].link;
             v = (~v ? trie[v].next[c] : 0);
             ret += trie[v].cnt;
         }
         return ret;
     }
-
 };
 
 class AhoCorasick {
@@ -98,27 +96,19 @@ public:
         ac[pos].build();
     }
 
-    int get_count(string &s) {
-        int count = 0;
-        for (int i = 0; i < 20; i++) {
-            count += ac[i].count(s);
-        }
+    ll get_count(string &s) {                             
+        ll count = 0;
+        for (int i = 0; i < 20; i++) count += ac[i].count(s);
         return count;
     }
+};
 
-    void delete_word(string &s) {
-        for (int i = 0; i < 20; i++) {
-            auto it = std::find(li[i].begin(), li[i].end(), s);
-            if (it != li[i].end()) {
-                li[i].erase(it);
-                ac[i].clear();
-                for (auto &t: li[i]) {
-                    ac[i].add(t);
-                }
-                ac[i].build();
-                break;
-            }
-        }
-    }
+struct DynamicAho {
+    AhoCorasick added, deleted;
 
+    void insert(string &s) { added.add_word(s); }
+
+    void erase(string &s) { deleted.add_word(s); }          
+
+    ll count(string &s) { return added.get_count(s) - deleted.get_count(s); }
 };

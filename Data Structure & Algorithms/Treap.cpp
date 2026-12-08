@@ -1,3 +1,16 @@
+// ==============================================================
+// Treap (set of int keys)
+// Treap as a set: insert / erase / find, join = union of two treaps.
+// Usage   :
+//     Treap t; t.insert(x); t.erase(x); t.find(x);
+//     t.root = t.join(t.root, other.root);   // union, no key order needed
+// Multiset (duplicate keys):
+//     insert: remove "if (find(key)) return;"  (equal keys go after the old ones)
+//     erase : as is, removes ONE copy
+//     join  : the multiset join at the end of this file (keeps the duplicates)
+// Time    : O(log n) per op, join O(m log(n/m + 1))
+// ==============================================================
+
 mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
 
 struct Treap {
@@ -59,11 +72,14 @@ struct Treap {
         if (a->priority < b->priority)
             swap(a, b);
 
-        pnode l, r;
-        split(b, a->key, l, r);
+        pnode l, mid, r;
+        split(b, a->key - 1, l, r);     // l: keys < a->key
+        split(r, a->key, mid, r);      // mid: keys == a->key, r: keys > a->key
+        delete mid;
 
         a->left = join(a->left, l);
         a->right = join(a->right, r);
+        update(a);                   
         return a;
     }
     bool find(pnode t, int key) {
@@ -101,3 +117,19 @@ struct Treap {
         erase(root, key);
     }
 };
+
+/* Multiset join (keeps duplicate keys), use it instead of join() above:
+
+    pnode join(pnode a, pnode b) {
+        if (!a) return b;
+        if (!b) return a;
+        if (a->priority < b->priority)
+            swap(a, b);
+        pnode l, r;
+        split(b, a->key, l, r);         // keys <= a->key go left, equal keys kept
+        a->left = join(a->left, l);
+        a->right = join(a->right, r);
+        update(a);
+        return a;
+    }
+*/
